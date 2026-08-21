@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "entries": [
+    { "path": "~/bin", "mode": "prepend", "require_dir": true },
+    { "path": "~/.local/bin", "mode": "prepend", "require_dir": true },
+    { "path": "~/.local/share/rpc/bin", "mode": "append", "require_dir": true },
+    { "path": "/opt/rpc-endpoints/bin", "mode": "append" }
+  ]
+}
