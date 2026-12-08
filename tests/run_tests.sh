@@ -43,6 +43,7 @@ check_eq "dedupe drops empty fields" "/a:/b" "$(path_dedupe "/a::/b:")"
 check_eq "prepend puts dir first" "$tmp/bin:/usr/bin" "$(path_prepend "$tmp/bin" "/usr/bin")"
 check_eq "prepend is idempotent" "$tmp/bin:/usr/bin" "$(path_prepend "$tmp/bin" "$(path_prepend "$tmp/bin" "/usr/bin")")"
 check_eq "append puts dir last" "/usr/bin:$tmp/bin" "$(path_append "$tmp/bin" "/usr/bin")"
+check_eq "append is idempotent" "/usr/bin:$tmp/bin" "$(path_append "$tmp/bin" "$(path_append "$tmp/bin" "/usr/bin")")"
 check_eq "expand home" "$HOME/tools" "$(path_expand "~/tools")"
 check_eq "trim strips quotes and spaces" "/plain" "$(path_trim '  "/plain"  ')"
 
@@ -65,6 +66,7 @@ check_eq "manifest defaults require_dir" "true" "$(printf '%s\n' "$entries" | se
 
 PATH="/usr/bin:/bin"
 path_apply_config "$manifest"
+first=$PATH
 case ":$PATH:" in
   *":$tmp/bin:"*) check_eq "apply adds existing dir" "yes" "yes" ;;
   *) check_eq "apply adds existing dir" "yes" "no" ;;
@@ -77,6 +79,9 @@ case "$PATH" in
   *"$tmp/bin"*"$tmp/local/bin"*) check_eq "prepend stays before append" "yes" "yes" ;;
   *) check_eq "prepend stays before append" "yes" "no" ;;
 esac
+
+path_apply_config "$manifest"
+check_eq "second apply is stable" "$first" "$PATH"
 
 if command -v python3 >/dev/null 2>&1; then
   check_ok "manifest is valid json" python3 -c 'import json,sys; json.load(open(sys.argv[1]))' "$ROOT/config/paths.json"
